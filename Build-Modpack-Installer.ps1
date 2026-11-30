@@ -20,11 +20,14 @@ param(
     # Mods made for this pack (no download exists) - their files ship inside Setup.
     # Anything NOT listed here that has no original archive still stops the build.
     [string[]]$OwnMods = @('ZCP Relations List Symbol Fix', 'Inventory Cell Crash Guard', 'MAS HD Icons Scope Fix', 'RE-Animate Sprint Fix', 'Ready Stances',
-                           'SR-3M Vikhr Unsuppressed Sound', 'CVFX Generators and Poltergeist Fix', 'posvoip STALKER adapter', 'MRAA 3DSS Fix',
+                           'SR-3M Vikhr Unsuppressed Sound', 'CVFX Generators and Poltergeist Fix', 'MRAA 3DSS Fix',
+                           'Persistent Stalkers Profiles Button', 'MAS Canted Sight Fix', 'VPCP Coop MCM Sync', 'DAO Coop Sync',
                            'xrr_gestures', 'THAP Repaired EXO Duty Fix'),   # xrr_gestures by leer: only shared on the xrRazom Discord (links expire), so bundled with credit
     # Pack mods whose model files are REBUILT on each friend's PC from other mods' files
     # (Mraa3dssFix.cs) - only their configs ship; their gamedata\meshes files are checked by SHA-256.
-    [string[]]$GenMods = @('MRAA 3DSS Fix')
+    [string[]]$GenMods = @('MRAA 3DSS Fix'),
+    # Game settings that always ship with these values (the owner's copy may be set up for testing).
+    [System.Collections.Specialized.OrderedDictionary]$ForceSettings = ([ordered]@{ g_god = 'off'; g_unlimitedammo = 'off'; rs_screenmode = 'fullscreen' })
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,6 +40,20 @@ $Out = Join-Path $env:TEMP 'AnomalyModpackBuild'
 $OverlayDir = Join-Path $Out 'modpack_overlay'
 $Report = New-Object System.Collections.Generic.List[string]
 $script:MissingArchives = New-Object System.Collections.Generic.List[string]
+
+# Optional build-skip.txt next to this script (stays on the owner's PC): enabled mods that are not shipped
+# yet, and lines of theirs to leave out of the packed copies (the owner's own files are not changed).
+#   mod=<MO2 mod name>
+#   strip=<end of the file path, with />|<regex for the lines to leave out>
+$SkipMods = @()
+$StripLines = [ordered]@{}
+$skipFile = Join-Path $Tools 'build-skip.txt'
+if (Test-Path -LiteralPath $skipFile) {
+    foreach ($l in [IO.File]::ReadAllLines($skipFile)) {
+        if ($l -match '^mod=(.+)$') { $SkipMods += $Matches[1].Trim() }
+        elseif ($l -match '^strip=([^|]+)\|(.+)$') { $StripLines[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() }
+    }
+}
 
 function Say($msg, $color = 'Gray') { Write-Host $msg -ForegroundColor $color }
 function Note($msg) { $Report.Add($msg); Say "  $msg" 'Yellow' }
@@ -220,9 +237,21 @@ function Copy-ToOverlay($full, $relDest) {
             if ($_ -match '^installationFile=(.+)$') { 'installationFile=' + ($Matches[1] -split '[\\/]')[-1] } else { $_ }
         }
         [IO.File]::WriteAllLines($target, [string[]]$lines)
+    } elseif ($pattern = Get-StripPattern $relDest) {
+        # single-byte encoding keeps every other byte of the file as it is
+        $enc = [Text.Encoding]::GetEncoding(28591)
+        $text = [IO.File]::ReadAllText($full, $enc)
+        $kept = @($text -split '(?<=\n)' | Where-Object { $_ -notmatch $pattern })
+        [IO.File]::WriteAllText($target, ($kept -join ''), $enc)
     } else {
         [IO.File]::Copy($full, $target, $true)
     }
+}
+
+function Get-StripPattern($relDest) {
+    $rd = $relDest.Replace('\', '/').ToLower()
+    foreach ($k in $StripLines.Keys) { if ($rd.EndsWith('/' + $k)) { return $StripLines[$k] } }
+    return $null
 }
 
 function Find-Archive($name) {
@@ -319,6 +348,7 @@ foreach ($l in $modLines) {
         if (Test-Path -LiteralPath $sepMeta) { Copy-ToOverlay $sepMeta "mods/$name/meta.ini" }
         continue
     }
+    if ($SkipMods -contains $name) { Say "Left out of the pack: $name" 'Yellow'; continue }
     if ($l.StartsWith('+')) { $enabled.Add($name); $keepLines.Add($l) }
 }
 New-Item -ItemType Directory -Force -Path (Join-Path $OverlayDir "profiles\$Profile") | Out-Null
@@ -350,9 +380,14 @@ foreach ($name in $enabled) {
         $sb = New-Object System.Text.StringBuilder
         foreach ($f in @($files | Sort-Object Rel)) {
             $h = (Get-FileHash -LiteralPath $f.Full -Algorithm SHA256).Hash
+            $gen = $isGen -and $f.Rel -like 'gamedata/meshes/*'
+            if (-not $gen) {
+                Copy-ToOverlay $f.Full "mods/$name/$($f.Rel)"
+                # the hash is of the file as it ships (lines of skipped mods are left out)
+                if (Get-StripPattern "mods/$name/$($f.Rel)") { $h = (Get-FileHash -LiteralPath (Join-Path $OverlayDir "mods\$name\$($f.Rel)") -Algorithm SHA256).Hash }
+            }
             [void]$sb.Append($f.Rel).Append('=').Append($h).Append(';')
-            if ($isGen -and $f.Rel -like 'gamedata/meshes/*') { $genFiles.Add([ordered]@{ path = $f.Rel; sha256 = $h }); continue }
-            Copy-ToOverlay $f.Full "mods/$name/$($f.Rel)"
+            if ($gen) { $genFiles.Add([ordered]@{ path = $f.Rel; sha256 = $h }) }
         }
         $sha = [Security.Cryptography.SHA256]::Create()
         $own = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($sb.ToString()))).Replace('-', '')
@@ -449,6 +484,9 @@ $userLtx = Join-Path $Root 'appdata\user.ltx'
 $skipKeys = '^(bind\S*|unbind\S*|vid_mode|vid_monitor|snd_device|mouse_\S*|xrr_player_name|xrr_host_\S*|xrr_lan\S*|r__framelimit)(\s|$)'
 if (Test-Path -LiteralPath $userLtx) {
     $keep = @([IO.File]::ReadAllLines($userLtx) | Where-Object { $_.Trim() -and $_ -notmatch $skipKeys })
+    foreach ($k in $ForceSettings.Keys) {
+        $keep = @($keep | ForEach-Object { if ($_ -match "^$k(\s|$)") { "$k $($ForceSettings[$k])" } else { $_ } })
+    }
     if ($keep.Count -gt 0) {
         [IO.File]::WriteAllLines((Join-Path $OverlayDir 'modpack_settings.ltx'), [string[]]$keep)
         Say "Pack game settings taken from your user.ltx: $($keep.Count) line(s)" 'DarkGray'
@@ -463,13 +501,6 @@ if (Test-Path -LiteralPath $cmdLine) {
         Say "Launch options taken from commandline.txt: $opts" 'DarkGray'
     }
 }
-# posvoip voice chat (MPL-2.0, bundled with credit): the program folder goes into the game folder
-$posDir = Join-Path $Root 'posvoip'
-if (Test-Path -LiteralPath $posDir) {
-    $pc = 0
-    foreach ($f in (Get-RelFiles $posDir)) { Copy-ToOverlay $f.Full "root/posvoip/$($f.Rel)"; $pc++ }
-    Say "posvoip program: $pc file(s) bundled" 'DarkGray'
-} else { Note 'posvoip folder not found in the game folder - voice chat program NOT bundled' }
 foreach ($extra in @('portable.txt', 'categories.dat')) {
     $p = Join-Path $Root $extra
     if (Test-Path -LiteralPath $p) { Copy-ToOverlay $p $extra }

@@ -56,19 +56,9 @@ FIRST LAUNCH (in game)
 - Options > Controls: check your key bindings and mouse sensitivity.
 - Options > xrRazom / Co-op: set your player name.
 - Your MCM settings (SSS, Atmospherics, HUD...) already match the pack owner's.
-- Seasons: grass/trees (C Consciousness) are spring, weather is Atmospherics
+- Seasons: grass/trees (C Consciousness) are summer, weather is Atmospherics
   summer. Other weather: console "cfg_load Atmos_Neutral" (autumn look) or
   "cfg_load Atmos_Summer". Everyone in co-op should keep the same CCon season.
-
-
-VOICE CHAT (posvoip)
---------------------
-1. Start "posvoip (Coop Voice)" on your desktop FIRST, then the pack
-   (Mod Organizer 2) and the game.
-2. Join by CODE (easiest, no router setup) or by IP. In IP mode only the
-   host forwards UDP port 49500 on their router; everyone else enters the
-   host's IP address.
-3. Push-to-talk and radio keys are in the game's MCM menu (posvoip).
 
 
 WHAT THE INSTALLER CHANGES
@@ -78,9 +68,9 @@ WHAT THE INSTALLER CHANGES
   Your original files are saved in _modpack_backup\ before being replaced.
 - appdata\user.ltx: the pack settings above (a backup is kept as
   user.ltx.before-modpack). appdata\shaders_cache is cleared.
-- posvoip\   (the voice chat program)
-- Two desktop shortcuts: "Stalker Anomaly Vanilla+ Coop Pack" (MO2) and
-  "posvoip (Coop Voice)".
+- A desktop shortcut: "Stalker Anomaly Vanilla+ Coop Pack" (MO2).
+- posvoip\ and its "posvoip (Coop Voice)" shortcut from an older pack
+  version are removed (voice chat is no longer part of the pack).
 - MRAA 3DSS Fix: its weapon models are rebuilt on your PC from the mods the
   installer downloaded, then checked file by file. If the check fails the
   fix is switched off (the rest of the pack still installs) and
@@ -103,6 +93,12 @@ CO-OP
     https://www.moddb.com/mods/xrrazom-stalker-anomaly-co-op/addons/master-core
 - xrr_gestures 1.2.1  by leer (xrRazom Discord)
     Only shared on Discord, so it ships inside Setup unchanged.
+- Persistent Stalkers Profiles Button  - made for this pack
+    Hides the profile panel behind a "Profiles" button in the main and
+    pause menus.
+- VPCP Coop MCM Sync  - made for this pack
+    Makes more mods' MCM settings host-owned in co-op (for now LNCT
+    Campfire Healing), so everyone uses the host's settings.
 
 UI / HUD
 - Maid's Vanilla HD Icons  by maidresidence
@@ -152,6 +148,9 @@ WEAPONS / ANIMATIONS / SCOPES
     The Vikhr without a suppressor uses the OTS-14 Groza's shot sound.
 - MAS HD Icons Scope Fix, Ready Stances, RE-Animate Sprint Fix
   - made for this pack
+- MAS Canted Sight Fix  - made for this pack
+    Every magnified scope gets a working canted aim (V), like the M4A1
+    with the ACOG.
 
 HANDS / ITEM ANIMATIONS
 - T.H.A.P. Rework  by IENCE (based on T.H.A.P. by ICHICROW)
@@ -173,12 +172,6 @@ HANDS / ITEM ANIMATIONS
     https://www.moddb.com/mods/stalker-anomaly/addons/fdda-redone
 - Item's Model Drop After Usage  by Kutee and Purple
     https://www.moddb.com/mods/stalker-anomaly/addons/items-model-drop-after-usage
-
-VOICE CHAT
-- posvoip + STALKER adapter  by darklight-outpost
-  (open source, Mozilla Public License 2.0 - license included, bundled
-  unchanged)
-    https://gitlab.com/darklight-outpost/posvoip/-/releases
 
 AUDIO
 - Dark Signal Amplified Soundscape  by Shr¡ke
@@ -225,10 +218,15 @@ GAMEPLAY
     https://www.moddb.com/addons/tbs-rf-receiver-hidden-package-sidequests
 - Dynamic Anomalies Overhaul (DAO)  by TheMrDemonized
     https://www.moddb.com/addons/dynamic-anomalies-overhaul-dao-read-description-please
+- DAO Coop Sync  - made for this pack
+    Syncs DAO's moving ghost anomalies and anomaly behaviour from the host
+    to everyone in co-op.
 - Hideout Furniture Expansion  by maidresidence
     https://www.moddb.com/mods/stalker-anomaly/addons/hideout-furniture-expansion
 - Hideout Furniture (HF)  by Aoldri
     https://www.moddb.com/addons/hideout-furniture-hf
+- LNCT Campfire Healing  by LNCT
+    https://www.moddb.com/addons/lnct-campfire-healing
 - Useful Idiots  by bellyillish
     https://www.moddb.com/mods/stalker-anomaly/addons/useful-idiots
 - Zone Customization Project (ZCP)  by Diphenhydramine-HCl
@@ -259,10 +257,6 @@ Crash on start mentioning shaders:
     Everything else is installed and the game works; MRAA guns just keep
     some old reload/pose bugs. Send modpack_logs\mraa_fix_log.txt (in your
     Anomaly folder) to the pack owner.
-
-No voice in posvoip:
-    Start posvoip BEFORE the game. In IP mode the host must forward UDP
-    49500; try joining by code instead.
 
 Can't join each other's game:
     Everyone must use the same installer version. Compare the date in

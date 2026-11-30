@@ -2,7 +2,7 @@
 
 A vanilla-plus mod setup for **S.T.A.L.K.E.R. Anomaly 1.5.3** with **xrRazom co-op**, packaged as an installer that rebuilds the exact same game on your PC.
 
-The installer does **not** contain anyone else's mods. It downloads every mod from its author's own ModDB / GitHub page and installs exactly the files, options and load order the pack uses, through a portable Mod Organizer 2 setup. The only files inside Setup are the pack's own small fixes and the posvoip voice chat program (open source, MPL-2.0; see Credits).
+The installer does **not** contain anyone else's mods. It downloads every mod from its author's own ModDB / GitHub page and installs exactly the files, options and load order the pack uses, through a portable Mod Organizer 2 setup. The only files inside Setup are the pack's own small fixes and xrr_gestures by leer, which is only shared on the xrRazom Discord (see Credits).
 
 ## Download
 
@@ -18,7 +18,7 @@ You need Windows 10/11 and about 25 GB of free space (about 55 GB if Setup also 
 4. Wait. If ModDB blocks a download, its page opens in your browser and the download starts by itself; Setup notices the finished file.
 5. Press **Launch Mod Organizer**, pick *Anomaly (DX11-AVX)* and press Run.
 
-Setup puts two shortcuts on your desktop: **Stalker Anomaly Vanilla+ Coop Pack** (Mod Organizer 2) and **posvoip (Coop Voice)**.
+Setup puts a **Stalker Anomaly Vanilla+ Coop Pack** shortcut (Mod Organizer 2) on your desktop.
 
 Setup speaks **English, Ukrainian and Russian** (you pick on the first screen).
 
@@ -32,17 +32,9 @@ Full instructions and troubleshooting are in `README - Modpack Installer.txt`, w
 
 > **Start a new game after updating to this release.** It replaces the weapon pack (Blindside's -> MRAA) and changes how scopes attach; old saves can crash.
 
-## Voice chat (posvoip)
-
-The pack includes [posvoip](https://gitlab.com/darklight-outpost/posvoip/-/releases), proximity voice chat for xrRazom: you hear friends from where their character stands.
-
-1. Start **posvoip (Coop Voice)** from your desktop **first**, then the pack (Mod Organizer 2) and the game.
-2. Connect with a **code** (easiest - no router setup) or by **IP**: in IP mode only the host forwards **UDP port 49500**, and everyone else enters the host's IP.
-3. Push-to-talk and radio keys are in the game's **MCM** menu (posvoip).
-
 ## Seasons
 
-The pack ships C Consciousness Grass & Trees as **spring** with Atmospherics **summer** weather (Setup applies `cfg_load Atmos_Summer`). Other seasons/presets are a personal choice; for co-op everyone should use the same CCon season.
+The pack ships C Consciousness Grass & Trees as **summer** with Atmospherics **summer** weather (Setup applies `cfg_load Atmos_Summer`). Other seasons/presets are a personal choice; for co-op everyone should use the same CCon season.
 
 ## Is it safe?
 
@@ -60,7 +52,7 @@ The Setup `.exe` isn't code-signed, so Windows shows a warning the first time. Y
 ### What Setup does on your PC
 
 - Downloads only from the mod pages listed under Credits, plus S.T.A.L.K.E.R. Anomaly (ModDB), Mod Organizer 2 (GitHub) and 7-Zip (7-zip.org) if you don't have them.
-- Writes only to the folder you choose, two desktop shortcuts, and a temporary folder that it deletes when it closes.
+- Writes only to the folder you choose, a desktop shortcut, and a temporary folder that it deletes when it closes.
 - Doesn't need administrator rights (unless you pick a folder inside Program Files).
 - Sends nothing about you anywhere. Its only other connection is one check with GitHub for a newer release of this pack.
 
@@ -75,6 +67,8 @@ All mods belong to their authors. Please visit their pages, endorse them and lea
 - [Persistent Stalkers](https://www.moddb.com/mods/xrrazom-stalker-anomaly-co-op/addons/persistent-stalkers) by MeeMaster
 - [Master Core](https://www.moddb.com/mods/xrrazom-stalker-anomaly-co-op/addons/master-core) by MeeMaster
 - xrr_gestures 1.2.1 by leer (xrRazom Discord) - only shared on Discord, so it ships inside Setup unchanged, with credit.
+- Persistent Stalkers Profiles Button - made for this pack. Hides the Persistent Stalkers profile panel behind a "Profiles" button in the main and pause menus, so the menu looks like normal Anomaly until you open it. Ships inside Setup.
+- VPCP Coop MCM Sync - made for this pack. Makes more mods' MCM settings host-owned in co-op (for now LNCT Campfire Healing), so everyone uses the host's settings. Ships inside Setup.
 
 **UI / HUD**
 
@@ -102,6 +96,7 @@ All mods belong to their authors. Please visit their pages, endorse them and lea
 - THAP Repaired EXO Duty Fix - made for this pack. Fixes the crash when wearing the Duty Nosorog exo: T.H.A.P. Rework Repaired EXO points it at a hands model (`actor_hud_duty_exo`) that doesn't exist; this points it at T.H.A.P.'s Duty exo hands. Ships inside Setup.
 - SR-3M Vikhr Unsuppressed Sound - made for this pack. The Vikhr without a suppressor uses the OTS-14 Groza's unsuppressed shot. Ships inside Setup.
 - MAS HD Icons Scope Fix, Ready Stances, RE-Animate Sprint Fix - made for this pack. Ship inside Setup.
+- MAS Canted Sight Fix - made for this pack. Gives every magnified scope a working canted aim (V) like the M4A1 with the ACOG, instead of the gun zooming into the camera. Ships inside Setup.
 
 **Hands / Item Animations**
 
@@ -113,10 +108,6 @@ All mods belong to their authors. Please visit their pages, endorse them and lea
 - [FDDA Enhanced Animations - Medical / EXO](https://www.moddb.com/mods/stalker-anomaly/addons/fdda-enhanced-animations-medical-exo-anims) by Mirrowel
 - [FDDA Redone](https://www.moddb.com/mods/stalker-anomaly/addons/fdda-redone) by lizzardman (includes Animated Lead Box by leer_h)
 - [Item's Model Drop After Usage](https://www.moddb.com/mods/stalker-anomaly/addons/items-model-drop-after-usage) by Kutee and Purple
-
-**Voice chat**
-
-- [posvoip](https://gitlab.com/darklight-outpost/posvoip/-/releases) and its STALKER adapter by darklight-outpost - open source under the Mozilla Public License 2.0 (license included). Bundled in Setup unchanged.
 
 **Audio**
 
@@ -148,8 +139,10 @@ All mods belong to their authors. Please visit their pages, endorse them and lea
 - [RF Receiver Tasks QOL patch](https://www.moddb.com/addons/rf-receiver-tasks-qol-update) by CookBook (uploaded by Aeonera)
 - [TB's RF Receiver Hidden Package Sidequests](https://www.moddb.com/addons/tbs-rf-receiver-hidden-package-sidequests) by Tweaki_Breeki
 - [Dynamic Anomalies Overhaul (DAO)](https://www.moddb.com/addons/dynamic-anomalies-overhaul-dao-read-description-please) by TheMrDemonized
+- DAO Coop Sync - made for this pack. Syncs DAO's moving ghost anomalies and dynamic anomaly behaviour from the host to everyone in co-op. Ships inside Setup.
 - [Hideout Furniture Expansion](https://www.moddb.com/mods/stalker-anomaly/addons/hideout-furniture-expansion) by maidresidence
 - [Hideout Furniture (HF)](https://www.moddb.com/addons/hideout-furniture-hf) by Aoldri
+- [LNCT Campfire Healing](https://www.moddb.com/addons/lnct-campfire-healing) by LNCT
 - [Useful Idiots](https://www.moddb.com/mods/stalker-anomaly/addons/useful-idiots) by bellyillish
 - [Zone Customization Project (ZCP)](https://www.moddb.com/mods/stalker-anomaly/addons/survival-mode-remade-151) by Diphenhydramine-HCl
 - ZCP Relations List Symbol Fix - made for this pack. Fixes the "nїS" shown before each faction in the new-game Relations list with ZCP. Ships inside Setup.

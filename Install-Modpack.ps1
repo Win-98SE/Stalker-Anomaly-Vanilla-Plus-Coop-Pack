@@ -922,24 +922,19 @@ try {
     if (Test-Path -LiteralPath $icoDst) { $lnk.IconLocation = "$icoDst,0" }
     $lnk.Save()
 } catch { }
-# second shortcut: posvoip voice chat (start it before MO2 / the game)
+# posvoip was dropped from the pack: remove what an older Setup installed
+# (only its own folder inside the pack folder, and its desktop shortcuts)
 try {
-    $posExe = Join-Path $Root 'posvoip\posvoip.exe'
-    if (Test-Path -LiteralPath $posExe) {
-        $ws = New-Object -ComObject WScript.Shell
-        $desk = [Environment]::GetFolderPath('Desktop')
-        $vPath = Join-Path $desk 'posvoip (Coop Voice).lnk'
-        if (Test-Path -LiteralPath $vPath) {
-            $old = $ws.CreateShortcut($vPath).TargetPath
-            if ($old -and ($old -ine $posExe)) { $vPath = Join-Path $desk ('posvoip (Coop Voice) (' + (Split-Path -Leaf $Root) + ').lnk') }
-        }
-        $v = $ws.CreateShortcut($vPath)
-        $v.TargetPath = $posExe
-        $v.WorkingDirectory = Join-Path $Root 'posvoip'
-        $v.Description = 'posvoip proximity voice chat for the Vanilla+ Coop Pack - start this, then the pack'
-        $vIco = Join-Path $Root 'posvoip\posvoip_voice.ico'
-        if (Test-Path -LiteralPath $vIco) { $v.IconLocation = "$vIco,0" }
-        $v.Save()
+    $posDir = Join-Path $Root 'posvoip'
+    if (Test-Path -LiteralPath (Join-Path $posDir 'posvoip.exe')) {
+        Remove-Item -LiteralPath $posDir -Recurse -Force -ErrorAction Stop
+        Say 'Removed the old posvoip voice chat folder (no longer part of the pack).' 'DarkGray'
+    }
+    $ws = New-Object -ComObject WScript.Shell
+    $desk = [Environment]::GetFolderPath('Desktop')
+    foreach ($l in @(Get-ChildItem -LiteralPath $desk -Filter 'posvoip (Coop Voice)*.lnk' -ErrorAction SilentlyContinue)) {
+        $t = $ws.CreateShortcut($l.FullName).TargetPath
+        if ($t -and $t.StartsWith($posDir, [StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $l.FullName -Force }
     }
 } catch { }
 
@@ -953,7 +948,6 @@ if ($Problems.Count -eq 0) {
     Say (T 'msg_retry') 'Yellow'
 }
 if ($prev) { Say (T 'msg_newgame') 'Yellow' }
-Say 'Voice chat: start "posvoip (Coop Voice)" on your desktop first, then the pack.' 'Green'
 Say 'First launch steps are in "README - Modpack Installer.txt".'
 if ($Gui) {
     $readme = Join-Path $Pack 'README - Modpack Installer.txt'
